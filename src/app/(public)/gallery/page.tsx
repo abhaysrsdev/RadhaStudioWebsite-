@@ -1,67 +1,112 @@
-"use client";
-
-import Image from "next/image";
+import fs from "fs";
+import path from "path";
 import HomeLayout from "@/components/layout/HomeLayout";
-import { motion } from "framer-motion";
-
-const galleryImages = [
-  { id: 1, title: "Bridal Shoot 2024", image: "/hero-bg.png", span: "row-span-2 col-span-2" },
-  { id: 2, title: "Summer Silk Collection", image: "/categories/saree.png", span: "row-span-1 col-span-1" },
-  { id: 3, title: "Fusion Gowns", image: "/categories/gown.png", span: "row-span-1 col-span-1" },
-  { id: 4, title: "Manufacturing Hub", image: "/about-workshop.png", span: "row-span-2 col-span-1" },
-  { id: 5, title: "Designer Lehenga", image: "/categories/lehenga.png", span: "row-span-1 col-span-1" },
-  { id: 6, title: "Wholesale Catalogue", image: "/categories/saree.png", span: "row-span-1 col-span-2" },
-  { id: 7, title: "Ethnic Fusion", image: "/categories/indo-west.png", span: "row-span-1 col-span-1" },
-];
+import GalleryGrid from "@/components/sections/GalleryGrid";
+import { Sparkles } from "lucide-react";
 
 export default function GalleryPage() {
+  const imagesDirectory = path.join(process.cwd(), "public/images");
+  let images: any[] = [];
+
+  try {
+    const filenames = fs.readdirSync(imagesDirectory);
+    const imageExtensions = [".jpg", ".jpeg", ".png", ".webp", ".svg"];
+    
+    const validImages = filenames.filter((file) => 
+      imageExtensions.includes(path.extname(file).toLowerCase())
+    );
+
+    // Predefined spans for a luxury masonry effect
+    const spans = [
+      "md:col-span-2 md:row-span-2",
+      "md:col-span-1 md:row-span-1",
+      "md:col-span-1 md:row-span-2",
+      "md:col-span-1 md:row-span-1",
+      "md:col-span-2 md:row-span-1",
+      "md:col-span-1 md:row-span-1",
+      "md:col-span-1 md:row-span-1",
+    ];
+
+    // Categories to assign randomly or by filename for demo
+    const galleryCategories = ["Lehenga", "Saree", "Gown", "Bridal"];
+
+    images = validImages.map((file, index) => {
+      const fileNameLower = file.toLowerCase();
+      let category = galleryCategories[index % galleryCategories.length];
+      
+      // Simple filename based categorization
+      if (fileNameLower.includes("lehenga")) category = "Lehenga";
+      else if (fileNameLower.includes("saree")) category = "Saree";
+      else if (fileNameLower.includes("gown")) category = "Gown";
+      else if (fileNameLower.includes("bridal")) category = "Bridal";
+
+      const title = file
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[-_]/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+      return {
+        id: file,
+        title,
+        url: `/images/${file}`,
+        span: spans[index % spans.length],
+        category,
+      };
+    });
+  } catch (error) {
+    console.error("Error reading gallery images:", error);
+  }
+
   return (
     <HomeLayout>
-      <section className="bg-brand-text text-brand-background pt-40 pb-20">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <h1 className="text-5xl font-serif font-bold mb-4">Catalogue Shoots</h1>
-          <p className="text-brand-background/60">A visual journey through our latest designs and manufacturing excellence.</p>
+      {/* Luxury Header */}
+      <section className="bg-brand-text text-white pt-48 pb-32 relative overflow-hidden">
+        {/* Background Decorative Text */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] select-none pointer-events-none">
+          <span className="text-[25rem] font-serif font-bold whitespace-nowrap">COUTURE GALLERY</span>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
+          <div className="inline-flex items-center space-x-2 text-brand-primary mb-6">
+            <Sparkles size={16} />
+            <span className="text-[10px] uppercase tracking-[0.5em] font-bold">The Visual Legacy</span>
+            <Sparkles size={16} />
+          </div>
+          <h1 className="text-5xl md:text-8xl font-serif font-bold mb-8">
+            Catalogue <span className="text-gold-gradient italic">Shoots</span>
+          </h1>
+          <p className="text-white/40 text-lg md:text-xl font-light max-w-2xl mx-auto tracking-wide">
+            Explore our curated masterpieces, where tradition meets modern fashion across every thread and sequin.
+          </p>
         </div>
       </section>
 
-      <section className="py-20 bg-brand-background">
+      {/* Gallery Section */}
+      <section className="py-32 bg-brand-background">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[250px] md:auto-rows-[300px]">
-            {galleryImages.map((img, index) => (
-              <motion.div
-                key={img.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className={`relative rounded-3xl overflow-hidden group shadow-lg ${img.span}`}
-              >
-                <Image
-                  src={img.image}
-                  alt={img.title}
-                  fill
-                  className="object-cover transition-transform duration-1000 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-brand-text/0 group-hover:bg-brand-text/40 transition-all duration-300 flex items-center justify-center">
-                  <div className="text-white opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all text-center p-4">
-                    <h3 className="font-serif text-xl font-bold mb-1">{img.title}</h3>
-                    <p className="text-xs uppercase tracking-widest text-brand-primary font-bold">Inquire Now</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          {images.length > 0 ? (
+            <GalleryGrid images={images} />
+          ) : (
+            <div className="text-center py-32 rounded-[3rem] border border-dashed border-brand-primary/20 bg-brand-secondary/5">
+              <p className="text-brand-text/40 font-serif italic text-xl">The gallery is currently private. New collections arriving soon.</p>
+            </div>
+          )}
         </div>
       </section>
       
-      {/* Brand CTA */}
-      <section className="py-20 bg-brand-secondary/30 text-center">
-        <div className="max-w-2xl mx-auto px-6">
-           <h2 className="text-3xl font-serif font-bold mb-6">Want a Custom Shoot for Your Range?</h2>
-           <p className="text-brand-text/60 mb-8">We provide complete design-to-catalogue services for wholesale partners, including professional fashion photography services in-house.</p>
-           <button className="bg-brand-primary text-brand-text px-8 py-4 rounded-full font-bold shadow-lg hover:shadow-2xl transition-all">
-             Partner With Us
-           </button>
+      {/* B2B Services Section */}
+      <section className="py-32 bg-brand-text relative overflow-hidden">
+        <div className="absolute inset-0 bg-brand-primary/5 -skew-y-3 origin-center scale-110" />
+        <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
+          <h2 className="text-4xl md:text-6xl font-serif font-bold text-white mb-8 leading-tight">
+            Elevate Your <span className="text-gold-gradient italic">Brand</span> with Our <br /> Design-to-Visual Services.
+          </h2>
+          <p className="text-white/40 text-lg mb-12 font-light max-w-2xl mx-auto">
+            We provide full-service manufacturing, including professional fashion photography and digital cataloging exclusively for our wholesale partners.
+          </p>
+          <button className="bg-brand-primary text-brand-text px-12 py-5 rounded-full font-bold uppercase tracking-widest text-sm hover:bg-white transition-all duration-500 glow-gold">
+            Partner With Us
+          </button>
         </div>
       </section>
     </HomeLayout>

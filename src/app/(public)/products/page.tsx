@@ -93,6 +93,7 @@ export default function ProductsPage() {
                         src={product.image}
                         alt={product.title}
                         fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-brand-text/0 group-hover:bg-brand-text/10 transition-colors" />

@@ -19,6 +19,9 @@ export const metadata: Metadata = {
 };
 
 import NextAuthProvider from "@/components/providers/NextAuthProvider";
+import { ModalProvider } from "@/components/providers/ModalProvider";
+import MouseSpotlight from "@/components/ui/MouseSpotlight";
+import CinematicIntro from "@/components/ui/CinematicIntro";
 
 export default function RootLayout({
   children,
@@ -29,7 +32,11 @@ export default function RootLayout({
     <html lang="en" className="h-full antialiased scroll-smooth">
       <body className={`${inter.variable} ${playfair.variable} font-sans min-h-screen bg-brand-background text-brand-text`}>
         <NextAuthProvider>
-          {children}
+          <ModalProvider>
+            <CinematicIntro />
+            <MouseSpotlight />
+            {children}
+          </ModalProvider>
         </NextAuthProvider>
       </body>
     </html>

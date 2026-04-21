@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #D4AF37;   /* Gold */
-  --brand-secondary: #F5F5DC; /* Cream */
-  --brand-background: #FFFAF0; /* Floral White (Warm White) */
-  --brand-text: #2D241E;       /* Deep Umber */
-  --brand-accent: #E5C366;     /* Lighter Gold */
+  --brand-primary: #C5A047;   /* Refined Gold */
+  --brand-secondary: #F4EBD0; /* Ivory/Cream */
+  --brand-background: #FFFAF0; /* Floral White */
+  --brand-text: #1A1512;       /* Near Black for luxury contrast */
+  --brand-accent: #D4AF37;     /* Luster Gold */
+  --brand-glass: rgba(255, 255, 255, 0.7);
   
   --background: var(--brand-background);
   --foreground: var(--brand-text);
@@ -35,22 +36,27 @@ body {
   }
 }
 
-/* Custom scrollbar for premium feel */
-::-webkit-scrollbar {
-  width: 8px;
+/* Luxury Utilities */
+.glass {
+  @apply bg-white/70 backdrop-blur-xl border border-white/20;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--brand-secondary);
+.glass-dark {
+  @apply bg-black/40 backdrop-blur-xl border border-white/10;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--brand-primary);
-  border-radius: 4px;
+.shadow-luxury {
+  box-shadow: 0 10px 40px -10px rgba(197, 160, 71, 0.15);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--brand-accent);
+.glow-gold:hover {
+  box-shadow: 0 0 20px rgba(197, 160, 71, 0.4);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #C5A047 0%, #D4AF37 50%, #C5A047 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 /* Luxury Brand Typography */
 .brand-text {

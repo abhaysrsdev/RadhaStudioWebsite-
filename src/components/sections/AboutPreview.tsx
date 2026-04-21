@@ -2,11 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
 export default function AboutPreview() {
+  const containerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"]
+  });
+
+  const imgY = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
+  const textY = useTransform(scrollYProgress, [0, 1], ["5%", "-5%"]);
+
   return (
-    <section className="py-24 overflow-hidden">
+    <section ref={containerRef} className="py-24 overflow-hidden relative">
+      {/* Decorative background element */}
+      <motion.div 
+        style={{ y: textY }}
+        className="absolute top-20 right-0 w-64 h-64 bg-brand-primary/5 rounded-full blur-3xl -z-10" 
+      />
+
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row items-center gap-16">
           {/* Image Side */}
@@ -14,23 +30,30 @@ export default function AboutPreview() {
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
+            transition={{ duration: 1 }}
             className="flex-1 relative aspect-square w-full max-w-xl"
           >
             <div className="absolute -inset-4 border border-brand-primary/20 rounded-2xl rotate-3 z-0" />
             <div className="absolute -inset-4 bg-brand-secondary/50 rounded-2xl -rotate-2 z-0" />
             <div className="relative z-10 w-full h-full overflow-hidden rounded-2xl shadow-2xl">
-              <Image
-                src="/about-workshop.png" // Highlighting the craftsmanship/scale
-                alt="Manufacturing Hub"
-                fill
-                className="object-cover"
-              />
+              <motion.div style={{ y: imgY }} className="relative w-full h-[120%] -top-[10%]">
+                <Image
+                  src="/about-workshop.png"
+                  alt="Manufacturing Hub"
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  className="object-cover"
+                />
+              </motion.div>
             </div>
             {/* Stats Overlay */}
-            <div className="absolute -bottom-8 -right-8 z-20 bg-brand-text text-white p-8 rounded-2xl shadow-2xl hidden md:block">
+            <motion.div 
+              style={{ y: textY }}
+              className="absolute -bottom-8 -right-8 z-20 bg-brand-text text-white p-8 rounded-2xl shadow-2xl hidden md:block"
+            >
               <div className="text-4xl font-serif font-bold text-brand-primary">25+</div>
               <div className="text-sm uppercase tracking-widest text-white/60">Years of Heritage</div>
-            </div>
+            </motion.div>
           </motion.div>
 
           {/* Text Side */}
@@ -38,6 +61,7 @@ export default function AboutPreview() {
             initial={{ opacity: 0, x: 50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
+            transition={{ duration: 1 }}
             className="flex-1 space-y-8"
           >
             <div className="space-y-4">

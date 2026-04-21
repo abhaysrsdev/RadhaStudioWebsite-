@@ -101,7 +101,7 @@ export default function AdminDashboard() {
                  <option>Year to Date</option>
               </select>
            </div>
-           <div className="h-[300px] w-full">
+           <div style={{ width: '100%', height: 300, minHeight: 300, position: 'relative' }}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data}>
                   <defs>

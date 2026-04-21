@@ -1,5 +1,6 @@
 import HomeLayout from "@/components/layout/HomeLayout";
 import { Phone, Mail, MapPin, Clock, MessageSquare } from "lucide-react";
+import Image from "next/image";
 
 export default function ContactPage() {
   return (
@@ -101,6 +102,3 @@ export default function ContactPage() {
     </HomeLayout>
   );
 }
-
-// Ensure Image is imported
-import Image from "next/image";

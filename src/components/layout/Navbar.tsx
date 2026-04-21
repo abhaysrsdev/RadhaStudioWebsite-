@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, LayoutDashboard, LogIn } from "lucide-react";
+import { motion, AnimatePresence, useScroll } from "framer-motion";
+import { Menu, X, LayoutDashboard, LogIn, FileText } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useModals } from "@/components/providers/ModalProvider";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -19,8 +20,11 @@ const navLinks = [
 
 export default function Navbar() {
   const { data: session, status } = useSession();
+  const { openCatalog } = useModals();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,109 +35,143 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
-        isScrolled
-          ? "bg-brand-background/80 backdrop-blur-md border-b border-brand-primary/10 py-3 shadow-sm"
-          : "bg-transparent"
-      )}
-    >
+    <>
+      {/* Cinematic Reading Progress */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-[2px] bg-brand-primary origin-left z-[100] pointer-events-none"
+        style={{ scaleX: scrollYProgress }}
+      />
+
+      <nav
+        className={cn(
+          "fixed top-0 left-0 right-0 z-50 transition-all duration-700 px-6",
+          isScrolled
+            ? "bg-brand-background/70 backdrop-blur-2xl border-b border-brand-primary/5 py-3 shadow-luxury"
+            : "bg-transparent py-6"
+        )}
+      >
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center space-x-3 group">
-          <div className="relative w-10 h-10 overflow-hidden rounded-full ring-2 ring-brand-primary/20 group-hover:ring-brand-primary/50 transition-all duration-300">
+        {/* Logo Section */}
+        <Link href="/" className="flex items-center space-x-4 group z-50">
+          <div className="relative w-12 h-12 overflow-hidden rounded-full border border-brand-primary/20 bg-brand-background shadow-inner">
             <Image 
               src="/logo.png" 
-              alt="Shree Radha Studio Logo" 
+              alt="Shree Radha Studio" 
               fill 
-              className="object-cover"
+              sizes="48px"
+              className="object-cover scale-90 group-hover:scale-100 transition-transform duration-700"
             />
           </div>
           <div className="flex flex-col">
-            <span className="brand-text brand-text-shimmer text-xl md:text-2xl font-bold tracking-tight">
+            <span className="brand-text text-xl md:text-2xl font-bold tracking-widest text-[#1A1512]">
               SHREE RADHA
             </span>
-            <span className="text-[10px] md:text-[11px] uppercase tracking-[0.4em] font-semibold text-brand-primary/80 -mt-1">
+            <span className="text-[9px] md:text-[10px] uppercase tracking-[0.6em] font-medium text-brand-primary/70 -mt-1">
               Studio &amp; Manufacturing
             </span>
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center space-x-8">
+        {/* Desktop Centered Links */}
+        <div className="hidden lg:flex items-center space-x-10">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               href={link.href}
-              className="text-sm font-medium hover:text-brand-primary transition-colors tracking-wide uppercase"
+              className="group relative text-[13px] font-medium transition-colors tracking-[0.2em] uppercase text-brand-text/80 hover:text-brand-primary"
             >
-              {link.name}
+              <span>{link.name}</span>
+              <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-brand-primary transition-all duration-300 group-hover:w-full" />
             </Link>
           ))}
         </div>
 
-        {/* Actions */}
+        {/* Desktop Actions */}
         <div className="hidden lg:flex items-center space-x-6">
+          <button 
+            onClick={openCatalog}
+            className="flex items-center space-x-2 text-[12px] font-bold uppercase tracking-widest text-brand-primary border border-brand-primary/20 px-6 py-2.5 rounded-full hover:bg-brand-primary hover:text-brand-text transition-all duration-500 glow-gold"
+          >
+            <FileText size={14} />
+            <span>Request Catalog</span>
+          </button>
+          
           {status === "authenticated" ? (
             <Link
-              href="/admin"
-              className="flex items-center space-x-2 text-sm font-semibold bg-brand-primary text-brand-text px-6 py-2 rounded-full hover:bg-brand-text hover:text-white transition-all duration-300 shadow-lg shadow-brand-primary/20"
+              href={(session?.user as any)?.role === "admin" ? "/admin" : "/dashboard/client"}
+              className="p-2.5 rounded-full glass border-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white transition-all shadow-luxury"
             >
-              <LayoutDashboard size={16} />
-              <span>Dashboard</span>
+              <LayoutDashboard size={18} />
             </Link>
           ) : (
             <Link
               href="/login"
-              className="flex items-center space-x-2 text-sm font-semibold text-brand-primary border border-brand-primary/30 px-6 py-2 rounded-full hover:bg-brand-primary hover:text-white transition-all duration-300"
+              className="p-2.5 rounded-full border border-brand-text/5 text-brand-text/60 hover:text-brand-primary transition-all"
             >
-              <LogIn size={16} />
-              <span>Login</span>
+              <LogIn size={18} />
             </Link>
           )}
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile Menu Button */}
         <button
-          className="lg:hidden p-2 text-brand-text"
+          className="lg:hidden p-2 text-brand-text z-50"
           onClick={() => setIsOpen(!isOpen)}
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
+          {isOpen ? <X size={32} /> : <Menu size={32} />}
         </button>
       </div>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Navigation Full-screen Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-brand-background border-b border-brand-primary/10 overflow-hidden"
+            initial={{ opacity: 0, x: "100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "100%" }}
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            className="fixed inset-0 bg-brand-background z-40 flex flex-col justify-center items-center lg:hidden"
           >
-            <div className="flex flex-col space-y-4 p-6">
-              {navLinks.map((link) => (
-                <Link
+            <div className="flex flex-col items-center space-y-8">
+              {navLinks.map((link, index) => (
+                <motion.div
                   key={link.name}
-                  href={link.href}
-                  className="text-lg font-medium hover:text-brand-primary transition-colors pb-2 border-b border-brand-primary/5"
-                  onClick={() => setIsOpen(false)}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
                 >
-                  {link.name}
-                </Link>
+                  <Link
+                    href={link.href}
+                    className="text-4xl font-serif text-brand-text hover:text-brand-primary transition-all"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    {link.name}
+                  </Link>
+                </motion.div>
               ))}
-              <Link
-                href="/wholesale"
-                className="bg-brand-primary text-white text-center py-3 rounded-md font-semibold mt-4"
-                onClick={() => setIsOpen(false)}
+              
+              <motion.button
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.6 }}
+                className="bg-brand-primary text-brand-text px-10 py-5 rounded-full font-bold uppercase tracking-widest text-sm shadow-xl"
+                onClick={() => {
+                  setIsOpen(false);
+                  openCatalog();
+                }}
               >
-                Inquire for Wholesale
-              </Link>
+                Request Catalog
+              </motion.button>
+            </div>
+            
+            {/* Elegant Mobile Footer */}
+            <div className="absolute bottom-10 text-center">
+              <p className="text-[10px] uppercase tracking-[0.4em] text-brand-text/40">Established in 1998</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+      </nav>
+    </>
   );
 }

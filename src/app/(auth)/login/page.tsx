@@ -34,7 +34,7 @@ export default function LoginPage() {
       if (res?.error) {
         setError(res.error);
       } else {
-        router.push("/dashboard");
+        router.push("/dashboard/client");
         router.refresh();
       }
     } catch (err) {
